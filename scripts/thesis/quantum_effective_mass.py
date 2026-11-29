@@ -34,7 +34,7 @@ from typing import TYPE_CHECKING, Any, TypedDict
 
 import numpy as np
 from matplotlib.cm import ScalarMappable
-from matplotlib.colors import LinearSegmentedColormap, Normalize, TwoSlopeNorm
+from matplotlib.colors import Normalize, TwoSlopeNorm
 from matplotlib.ticker import FixedLocator, NullFormatter, StrMethodFormatter
 from scipy.constants import Boltzmann, atomic_mass, hbar
 from scipy.integrate import quad
@@ -42,11 +42,17 @@ from scipy.linalg import eigh_tridiagonal, eigvalsh_tridiagonal
 from scipy.special import ellipe, ellipk, expit, gamma, i0, i0e, i1e, loggamma
 from surface_potential_analysis.util.decorators import cached
 
-from coherent_rates.system import SODIUM_COPPER_BRIDGE_SYSTEM_1D, PeriodicSystem1d
+from coherent_rates.cmaps import CAM_BLUE_CHERRY_DIVERGING_CMAP, CAM_BLUE_CMAP
+from coherent_rates.system import (
+    HYDROGEN_PLATINUM_SYSTEM_1D,
+    HYDROGEN_PLATINUM_TEMPERATURE,
+    XENON_PLATINUM_SYSTEM_1D,
+    XENON_PLATINUM_TEMPERATURE,
+    PeriodicSystem1d,
+)
 from coherent_rates.util import (
     CAM_BLUE,
     CAM_CHERRY,
-    CAM_SLATE_1,
     CAM_SLATE_2,
     CAM_SLATE_4,
     get_fancy_figure,
@@ -58,7 +64,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
-TEMPERATURE = 155
+TEMPERATURE = HYDROGEN_PLATINUM_TEMPERATURE
 N_K = 256
 # Plane waves are included up to a kinetic energy of E_b + MAX_KINETIC k_B T
 MAX_KINETIC = 30
@@ -68,15 +74,18 @@ ADSORBATE_MASSES = {
     "D": 2.01410 * atomic_mass,
     "He": 4.00260 * atomic_mass,
     "Li": 6.94100 * atomic_mass,
-    "Na": SODIUM_COPPER_BRIDGE_SYSTEM_1D.mass,
+    "Na": 22.98977 * atomic_mass,
     "K": 39.0983 * atomic_mass,
-    "Cs": 132.905 * atomic_mass,
+    "Xe": XENON_PLATINUM_SYSTEM_1D.mass,
 }
 
 
-def _get_dimensionless_parameters(system: PeriodicSystem1d) -> tuple[float, float]:
+def _get_dimensionless_parameters(
+    system: PeriodicSystem1d,
+    temperature: float = TEMPERATURE,
+) -> tuple[float, float]:
     """Return E_b / k_B T and hbar omega_b / k_B T for a system."""
-    kbt = Boltzmann * TEMPERATURE
+    kbt = Boltzmann * temperature
     omega_b = (np.pi / system.lattice_constant) * np.sqrt(
         2 * system.barrier_energy / system.mass,
     )
@@ -453,7 +462,7 @@ def get_phase_integral_inverse_mass_ratio(
 
 
 def _plot_inverse_mass_ratio_against_mass() -> None:
-    base = SODIUM_COPPER_BRIDGE_SYSTEM_1D
+    base = HYDROGEN_PLATINUM_SYSTEM_1D
     masses = np.geomspace(0.8 * atomic_mass, 1000 * atomic_mass, 60)
     parameters = [_get_dimensionless_parameters(base.with_mass(m)) for m in masses]
     barrier_ratio = parameters[0][0]
@@ -489,7 +498,8 @@ def _plot_inverse_mass_ratio_against_mass() -> None:
 
     ax.set_xscale("log")
     ax.set_xlim(0.8, mass_u[-1])
-    ax.set_ylim(0.36, 0.46)
+    low, high = min(exact.min(), classical), max(exact.max(), classical)
+    ax.set_ylim(low - 0.15 * (high - low), high + 0.45 * (high - low))
     ax.set_xlabel(r"Mass / $\mathrm{u}$")
     ax.set_ylabel(r"$m / m_\mathrm{eff}$")
     ax.legend(
@@ -499,7 +509,8 @@ def _plot_inverse_mass_ratio_against_mass() -> None:
             classical_line,
         ],
         labels=["exact", "semiclassical", "classical"],
-        loc="upper right",
+        loc="upper center",
+        ncol=3,
     )
     fig.savefig("scripts/thesis/quantum_effective_mass.mass.pdf")
 
@@ -575,24 +586,17 @@ def get_correction_terms(barrier_ratio: float, omega_ratio: float) -> _Correctio
     }
 
 
-# Sequential map for the barrier energy, from light to dark blue
-CAM_SEQUENTIAL_CMAP = LinearSegmentedColormap.from_list(
-    "CAM_SEQUENTIAL_CMAP",
-    [CAM_BLUE.warm, CAM_BLUE.dark],
-)
-
-
 # Both correction figures share the range of hbar omega_b / k_B T
 CORRECTION_OMEGA_RATIOS = np.geomspace(0.05, 3, 60)
 
 
 def _plot_correction_terms_against_omega(ax: Axes) -> None:
-    """Plot each correction on the Cu(111) barrier against hbar omega_b / k_B T.
+    """Plot each correction on the H/Pt(111) barrier against hbar omega_b / k_B T.
 
     At fixed barrier, lattice constant and temperature, hbar omega_b / k_B T
     falls as m^(-1 / 2), so heavier adsorbates lie further to the left.
     """
-    barrier_ratio, _ = _get_dimensionless_parameters(SODIUM_COPPER_BRIDGE_SYSTEM_1D)
+    barrier_ratio, _ = _get_dimensionless_parameters(HYDROGEN_PLATINUM_SYSTEM_1D)
     omega_ratios = CORRECTION_OMEGA_RATIOS
     terms = [get_correction_terms(barrier_ratio, w) for w in omega_ratios]
 
@@ -621,8 +625,8 @@ def _plot_correction_terms_against_omega(ax: Axes) -> None:
     )
     zero_point_line.set_linestyle("--")
 
-    for name in ["H", "He", "Na"]:
-        system = SODIUM_COPPER_BRIDGE_SYSTEM_1D.with_mass(ADSORBATE_MASSES[name])
+    for name in ["H", "He", "Xe"]:
+        system = HYDROGEN_PLATINUM_SYSTEM_1D.with_mass(ADSORBATE_MASSES[name])
         _, omega_ratio = _get_dimensionless_parameters(system)
         ax.axvline(omega_ratio, color=CAM_SLATE_2, linewidth=0.8, zorder=0)
         ax.annotate(
@@ -649,7 +653,7 @@ def _plot_correction_terms_against_omega(ax: Axes) -> None:
             zero_point_line,
         ],
         labels=["total", "reflection", "tunnelling", "zero-point"],
-        loc="upper left",
+        loc="lower left",
     )
 
 
@@ -665,9 +669,9 @@ def _plot_reflection_against_omega(ax: Axes) -> ScalarMappable:
     omega_ratios = CORRECTION_OMEGA_RATIOS
     norm = Normalize(0, 4)
     ax.axhline(0, color=CAM_SLATE_4, linewidth=0.8)
-    # The adsorbates of the Cu(111) figure, unlabelled
-    for name in ["H", "He", "Na"]:
-        system = SODIUM_COPPER_BRIDGE_SYSTEM_1D.with_mass(ADSORBATE_MASSES[name])
+    # The adsorbates of the H/Pt(111) figure, unlabelled
+    for name in ["H", "He", "Xe"]:
+        system = HYDROGEN_PLATINUM_SYSTEM_1D.with_mass(ADSORBATE_MASSES[name])
         _, omega_ratio = _get_dimensionless_parameters(system)
         ax.axvline(omega_ratio, color=CAM_SLATE_2, linewidth=0.8, zorder=0)
     for barrier_ratio in barrier_ratios:
@@ -677,7 +681,7 @@ def _plot_reflection_against_omega(ax: Axes) -> ScalarMappable:
         ax.plot(
             omega_ratios,
             reflection,
-            color=CAM_SEQUENTIAL_CMAP(norm(barrier_ratio)),
+            color=CAM_BLUE_CMAP(norm(barrier_ratio)),
         )
 
     ax.set_xscale("log")
@@ -685,7 +689,7 @@ def _plot_reflection_against_omega(ax: Axes) -> ScalarMappable:
     ax.set_ylim(-0.4, 0.4)
     ax.set_xlabel(r"$\hbar \omega_b / k_B T$")
     ax.set_ylabel(r"Relative change in $m / m_\mathrm{eff}$")
-    return ScalarMappable(norm=norm, cmap=CAM_SEQUENTIAL_CMAP)
+    return ScalarMappable(norm=norm, cmap=CAM_BLUE_CMAP)
 
 
 def _plot_correction_terms() -> None:
@@ -772,6 +776,12 @@ def get_phase_integral_bands(
     return energies, p_squared
 
 
+REAL_SYSTEMS = {
+    "Xe": (XENON_PLATINUM_SYSTEM_1D, XENON_PLATINUM_TEMPERATURE),
+    "H": (HYDROGEN_PLATINUM_SYSTEM_1D, HYDROGEN_PLATINUM_TEMPERATURE),
+}
+
+
 def _plot_state_momentum(name: str, x_range: tuple[float, float]) -> None:
     """Plot tau(E) |p_tr| / m dx of each Bloch state, with the semiclassical bands.
 
@@ -779,8 +789,7 @@ def _plot_state_momentum(name: str, x_range: tuple[float, float]) -> None:
     condition, where tau(E) is the classical crossing time, which below the
     barrier is half the period in the well.
     """
-    system = SODIUM_COPPER_BRIDGE_SYSTEM_1D.with_mass(ADSORBATE_MASSES[name])
-    barrier_ratio, omega_ratio = _get_dimensionless_parameters(system)
+    barrier_ratio, omega_ratio = _get_dimensionless_parameters(*REAL_SYSTEMS[name])
 
     fig, ax = _get_square_figure()
     energies, p_squared = _get_bloch_states(
@@ -793,7 +802,7 @@ def _plot_state_momentum(name: str, x_range: tuple[float, float]) -> None:
         ax.plot(
             energies[:, band] - barrier_ratio,
             np.sqrt(p_squared[:, band] / classical[:, band]),
-            color=CAM_BLUE.warm if band % 2 == 0 else CAM_BLUE.base,
+            color=CAM_BLUE.warm,
         )
     quantum_line = ax.plot([], [], color=CAM_BLUE.warm)[0]
 
@@ -810,13 +819,15 @@ def _plot_state_momentum(name: str, x_range: tuple[float, float]) -> None:
     semiclassical_line.set_linestyle("--")
 
     ax.set_xlim(*x_range)
-    ax.set_ylim(0, 1.2)
+    # The headroom above the curves holds the legend
+    ax.set_ylim(0, 1.45)
     ax.set_xlabel(r"$(E - E_b) / k_B T$")
     ax.set_ylabel(r"$\tau(E) |p_\mathrm{tr}| / m \Delta x$")
     ax.legend(
         handles=[quantum_line, semiclassical_line],
         labels=["quantum", "semiclassical"],
-        loc="upper left",
+        # Clear of the spike which reaches the top of the axes at E = E_b
+        loc="upper right",
     )
     fig.savefig(f"scripts/thesis/quantum_effective_mass.momentum.{name}.pdf")
 
@@ -873,19 +884,8 @@ def get_inverse_mass_ratio_map() -> _InverseMassRatioMap:
     }
 
 
-# Diverging map from blue (m / m_eff lowered) through the axes background to cherry
-CAM_DIVERGING_CMAP = LinearSegmentedColormap.from_list(
-    "CAM_DIVERGING_CMAP",
-    [
-        CAM_BLUE.warm,
-        CAM_BLUE.base,
-        CAM_BLUE.light,
-        CAM_SLATE_1,
-        CAM_CHERRY.light,
-        CAM_CHERRY.warm,
-        CAM_CHERRY.base,
-    ],
-)
+_LABEL_FLIP_BARRIER_RATIO = 3.5
+"""Labels on the map beyond this barrier ratio sit to the left of the point."""
 
 
 def _plot_inverse_mass_ratio_map() -> None:
@@ -903,13 +903,12 @@ def _plot_inverse_mass_ratio_map() -> None:
         omega_ratios,
         deviation,
         shading="nearest",
-        cmap=CAM_DIVERGING_CMAP,
+        cmap=CAM_BLUE_CHERRY_DIVERGING_CMAP,
         norm=TwoSlopeNorm(0, -limit, limit),
         rasterized=True,
     )
-    for name in ["H", "He", "Na"]:
-        system = SODIUM_COPPER_BRIDGE_SYSTEM_1D.with_mass(ADSORBATE_MASSES[name])
-        barrier_ratio, omega_ratio = _get_dimensionless_parameters(system)
+    for name, real in REAL_SYSTEMS.items():
+        barrier_ratio, omega_ratio = _get_dimensionless_parameters(*real)
         # At fixed mass, lattice constant and temperature, omega_b grows as
         # sqrt(E_b), so a change of barrier moves the adsorbate along a curve
         path = omega_ratio * np.sqrt(barrier_ratios / barrier_ratio)
@@ -923,7 +922,7 @@ def _plot_inverse_mass_ratio_map() -> None:
         ax.annotate(
             name,
             (barrier_ratio, omega_ratio),
-            xytext=(6, -4),
+            xytext=(6 if barrier_ratio < _LABEL_FLIP_BARRIER_RATIO else -12, -4),
             textcoords="offset points",
             va="top",
             fontsize=8,
@@ -945,7 +944,7 @@ def _plot_inverse_mass_ratio_map() -> None:
 
 if __name__ == "__main__":
     _plot_inverse_mass_ratio_against_mass()
-    _plot_state_momentum("Na", (-0.5, 2))
-    _plot_state_momentum("He", (-0.5, 2))
+    _plot_state_momentum("Xe", (-0.5, 2))
+    _plot_state_momentum("H", (-0.5, 2))
     _plot_inverse_mass_ratio_map()
     _plot_correction_terms()

@@ -1,8 +1,8 @@
 """Plot the thermal distribution of quantum translational momentum.
 
 The translational ISF, which is the cosine transform of the distribution, is
-also compared between sodium, helium, hydrogen and the classical limit. Time
-is scaled as dk t sqrt(k_B T / 2 m), in which the classical ISF is
+also compared between xenon on Pt(111), hydrogen on Pt(111) and the classical
+limit. Time is scaled as dk t sqrt(k_B T / 2 m), in which the classical ISF is
 independent of mass.
 
 The translational momentum of each Bloch eigenstate is the magnitude of its
@@ -21,34 +21,60 @@ from typing import Any
 import numpy as np
 from matplotlib.legend_handler import HandlerTuple
 from matplotlib.patches import Patch
-from scipy.constants import Boltzmann, atomic_mass, hbar
+from scipy.constants import Boltzmann, hbar
 from scipy.integrate import quad
 from scipy.interpolate import CubicSpline
+from scipy.linalg import eigvalsh_tridiagonal
 from scipy.ndimage import gaussian_filter1d
 from scipy.special import ellipk
 
-from coherent_rates.config import PeriodicSystemConfig
-from coherent_rates.solve import get_hamiltonian
-from coherent_rates.system import SODIUM_COPPER_BRIDGE_SYSTEM_1D, PeriodicSystem1d
+from coherent_rates.system import (
+    HYDROGEN_PLATINUM_SYSTEM_1D,
+    HYDROGEN_PLATINUM_TEMPERATURE,
+    XENON_PLATINUM_SYSTEM_1D,
+    XENON_PLATINUM_TEMPERATURE,
+    PeriodicSystem1d,
+)
 from coherent_rates.util import (
     CAM_BLUE,
-    CAM_CHERRY,
-    CAM_SLATE_4,
     get_fancy_figure,
     get_thesis_figure,
 )
 
-HELIUM_MASS = 4.00260 * atomic_mass
-HYDROGEN_MASS = 1.00784 * atomic_mass
-TEMPERATURE = 155
 P_RANGE = (0.0, 4.0)
 N_GRID = 4000
 BROADENING = 0.01
 N_K_INTERPOLATED = 100000
 
 
+def _get_band_energies(
+    system: PeriodicSystem1d,
+    temperature: float,
+    n_k: int = 400,
+) -> np.ndarray[Any, np.dtype[np.float64]]:
+    """Return E_n(k) on the cosine potential, shape (n_bands, n_k), k in FFT order.
+
+    The Bloch Hamiltonian is tridiagonal in a plane wave basis. Every band
+    below E_b + 30 k_B T is kept, which heavy adsorbates need many of.
+    """
+    k_scale = 2 * np.pi / system.lattice_constant
+    e_recoil = (hbar * k_scale) ** 2 / (2 * system.mass)
+    top = system.barrier_energy + 30 * Boltzmann * temperature
+    n_g = int(np.sqrt(top / e_recoil)) + 12
+    g = np.arange(-n_g, n_g + 1)
+    off_diagonal = np.full(g.size - 1, -system.barrier_energy / 4)
+
+    def bands(k: float) -> np.ndarray[Any, np.dtype[np.float64]]:
+        diagonal = e_recoil * (k + g) ** 2 + system.barrier_energy / 2
+        return eigvalsh_tridiagonal(diagonal, off_diagonal)
+
+    n_bands = int(np.sum(bands(0) < top))
+    return np.array([bands(k)[:n_bands] for k in np.fft.fftfreq(n_k)]).T
+
+
 def _get_quantum_translational_momentum(
     system: PeriodicSystem1d,
+    temperature: float,
 ) -> tuple[
     np.ndarray[Any, np.dtype[np.float64]],
     np.ndarray[Any, np.dtype[np.float64]],
@@ -63,16 +89,7 @@ def _get_quantum_translational_momentum(
     finite number of k points. The van Hove singularities at the maximum
     speed of each band remain, as they are a property of the band structure.
     """
-    config = PeriodicSystemConfig(
-        (2000,),
-        (100,),
-        direction=(10,),
-        truncation=50,
-        temperature=TEMPERATURE,
-    )
-    hamiltonian = get_hamiltonian.load_or_call_cached(system, config)
-    n_bands = hamiltonian["basis"][0].wavefunctions["basis"][0].shape[0]
-    energies = np.real(hamiltonian["data"]).reshape(n_bands, -1)
+    energies = _get_band_energies(system, temperature)
 
     # The k points are stored in FFT order, so the band is sorted into
     # [-pi / dx, pi / dx) and closed at pi / dx for the periodic spline
@@ -92,7 +109,7 @@ def _get_quantum_translational_momentum(
     energies_dense = spline(k_dense)
     momentum = np.abs(system.mass * spline(k_dense, 1) / hbar)
 
-    kbt = Boltzmann * TEMPERATURE
+    kbt = Boltzmann * temperature
     weights = np.exp(-(energies_dense - np.min(energies_dense)) / kbt)
     weights /= np.sum(weights)
     return momentum / np.sqrt(system.mass * kbt), weights
@@ -154,10 +171,11 @@ def _get_quantum_density(
 
 def _plot_translational_momentum_distribution(
     system: PeriodicSystem1d,
+    temperature: float,
     name: str,
 ) -> None:
-    p_quantum, weights = _get_quantum_translational_momentum(system)
-    kbt = Boltzmann * TEMPERATURE
+    p_quantum, weights = _get_quantum_translational_momentum(system, temperature)
+    kbt = Boltzmann * temperature
     p_classical, rho_classical = _get_classical_translational_momentum(
         system.barrier_energy / kbt,
     )
@@ -191,7 +209,7 @@ def _plot_translational_momentum_distribution(
 
     # The weight close to zero is far taller than the continuous part, so
     # the axis is cut off to show the shape of the continuous part
-    ax.set_ylim(0, 1.4 * float(np.max(rho_classical)))
+    ax.set_ylim(0, 1.8 * float(np.max(rho_classical)))
     ax.set_xlim(*P_RANGE)
 
     ax.set_xlabel(r"$|p_\mathrm{tr}| / \sqrt{m k_B T}$")
@@ -210,6 +228,7 @@ def _plot_translational_momentum_distribution(
 
 def _get_quantum_translational_isf(
     system: PeriodicSystem1d,
+    temperature: float,
     scaled_time: np.ndarray[Any, np.dtype[np.float64]],
 ) -> np.ndarray[Any, np.dtype[np.float64]]:
     """Return the translational ISF against dk t sqrt(k_B T / 2 m).
@@ -217,7 +236,7 @@ def _get_quantum_translational_isf(
     With p_tr measured in units of sqrt(m k_B T), the phase of each state is
     dk t p_tr / m = sqrt(2) s p_tr, where s = dk t sqrt(k_B T / 2 m).
     """
-    p_tr, weights = _get_quantum_translational_momentum(system)
+    p_tr, weights = _get_quantum_translational_momentum(system, temperature)
     # The momenta are binned finely enough that the phase error within a
     # bin is negligible over the times of interest
     counts, edges = np.histogram(p_tr, bins=40000, range=(0, 8), weights=weights)
@@ -260,59 +279,56 @@ def _get_classical_translational_isf(
 
 
 def _plot_translational_isf() -> None:
-    sodium = SODIUM_COPPER_BRIDGE_SYSTEM_1D
-    helium = SODIUM_COPPER_BRIDGE_SYSTEM_1D.with_mass(HELIUM_MASS)
-    hydrogen = SODIUM_COPPER_BRIDGE_SYSTEM_1D.with_mass(HYDROGEN_MASS)
     scaled_time = np.linspace(0, 4, 400)
 
-    # The classical limit is shown in red, to separate it from the quantum
-    # results for each adsorbate
+    # Each adsorbate is compared with the classical limit on its own surface,
+    # shown dashed in the same colour
     fig, ax = get_fancy_figure()
-    (sodium_line,) = ax.plot(
-        scaled_time,
-        _get_quantum_translational_isf(sodium, scaled_time),
-        color=CAM_SLATE_4,
-        label="sodium",
-    )
-    (helium_line,) = ax.plot(
-        scaled_time,
-        _get_quantum_translational_isf(helium, scaled_time),
-        color=CAM_BLUE.warm,
-        label="helium",
-    )
-    (hydrogen_line,) = ax.plot(
-        scaled_time,
-        _get_quantum_translational_isf(hydrogen, scaled_time),
-        color=CAM_BLUE.base,
-        label="hydrogen",
-    )
-    (classical_line,) = ax.plot(
-        scaled_time,
-        _get_classical_translational_isf(
-            sodium.barrier_energy / (Boltzmann * TEMPERATURE),
-            scaled_time,
+    handles = []
+    for label, system, temperature, color in (
+        ("xenon", XENON_PLATINUM_SYSTEM_1D, XENON_PLATINUM_TEMPERATURE, CAM_BLUE.warm),
+        (
+            "hydrogen",
+            HYDROGEN_PLATINUM_SYSTEM_1D,
+            HYDROGEN_PLATINUM_TEMPERATURE,
+            CAM_BLUE.dark,
         ),
-        color=CAM_CHERRY.dark,
-        label="classical",
-    )
-    classical_line.set_linestyle("--")
+    ):
+        (quantum,) = ax.plot(
+            scaled_time,
+            _get_quantum_translational_isf(system, temperature, scaled_time),
+            color=color,
+            label=label,
+        )
+        (classical,) = ax.plot(
+            scaled_time,
+            _get_classical_translational_isf(
+                system.barrier_energy / (Boltzmann * temperature),
+                scaled_time,
+            ),
+            color=color,
+            label=f"{label}, classical",
+        )
+        classical.set_linestyle("--")
+        handles += [quantum, classical]
 
     ax.set_xlim(0, 4)
-    ax.set_ylim(0.6, 1.0)
+    ax.set_ylim(0.88, 1.012)
     ax.set_xlabel(r"$\Delta k \, t \sqrt{k_B T / 2m}$")
     ax.set_ylabel(r"$I_\mathrm{tr}(\Delta k, t)$")
-    ax.legend(
-        handles=[classical_line, sodium_line, helium_line, hydrogen_line],
-        loc="upper right",
-        ncol=2,
-    )
+    ax.legend(handles=handles, loc="upper right", ncol=2)
     fig.savefig("scripts/thesis/translational_isf.pdf")
 
 
 if __name__ == "__main__":
-    _plot_translational_momentum_distribution(SODIUM_COPPER_BRIDGE_SYSTEM_1D, "sodium")
     _plot_translational_momentum_distribution(
-        SODIUM_COPPER_BRIDGE_SYSTEM_1D.with_mass(HELIUM_MASS),
-        "helium",
+        XENON_PLATINUM_SYSTEM_1D,
+        XENON_PLATINUM_TEMPERATURE,
+        "xenon",
+    )
+    _plot_translational_momentum_distribution(
+        HYDROGEN_PLATINUM_SYSTEM_1D,
+        HYDROGEN_PLATINUM_TEMPERATURE,
+        "hydrogen",
     )
     _plot_translational_isf()

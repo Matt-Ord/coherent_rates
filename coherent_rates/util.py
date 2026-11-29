@@ -408,3 +408,12 @@ def cached[**P, R](
         )
 
     return _cached
+
+
+def set_time_axis_ps(ax: Axes) -> None:
+    """Rescale a time axis plotted in seconds to picoseconds."""
+    for line in ax.lines:
+        line.set_xdata(np.asarray(line.get_xdata()) * 1e12)
+    ax.relim()
+    ax.autoscale_view(scaley=False)
+    ax.set_xlabel("Time / ps")
