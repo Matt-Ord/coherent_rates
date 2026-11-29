@@ -22,6 +22,7 @@ from coherent_rates.util import (
     CAM_CHERRY,
     format_axis_scientific,
     get_thesis_figure,
+    set_time_axis_ps,
 )
 
 
@@ -59,7 +60,7 @@ def plot_periodic_weak_isf() -> None:
     line.set_color(CAM_BLUE.warm)
 
     ax.set_ylim(0.9 * np.abs(isf["data"][-1]), 1.0)
-    ax.set_xlabel("Time / s")
+    set_time_axis_ps(ax)
     ax.set_ylabel(r"$|I(\Delta k, t)|$")
 
     format_axis_scientific(ax.yaxis)
