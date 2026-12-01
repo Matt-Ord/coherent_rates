@@ -64,6 +64,8 @@ def plot_delta_k_comparison_1st() -> None:
     c_bar = fig.colorbar(sm, ax=ax, pad=0.02, aspect=30)
     c_bar.set_label(r"$\Delta k$ / $\AA^{-1}$")
     c_bar.ax.tick_params(labelsize=8)
+    # Higher delta_k at the bottom, as the lines fall further with delta_k
+    c_bar.ax.invert_yaxis()
 
     fig.set_facecolor((0, 0, 0, 0))
     fig.savefig("scripts/perturbation/delta_k_comparison.1d.1st.pdf")
@@ -117,6 +119,8 @@ def plot_delta_k_comparison_2nd() -> None:
     c_bar = fig.colorbar(sm, ax=ax, pad=0.02, aspect=30)
     c_bar.set_label(r"$\Delta k$ / $\AA^{-1}$")
     c_bar.ax.tick_params(labelsize=8)
+    # Higher delta_k at the bottom, as the lines fall further with delta_k
+    c_bar.ax.invert_yaxis()
 
     fig.set_facecolor((0, 0, 0, 0))
     fig.savefig(
@@ -207,6 +211,8 @@ def plot_delta_k_comparison_1st_2d(*, long_time: bool = False) -> None:
     c_bar = fig.colorbar(sm, ax=ax, pad=0.02, aspect=30)
     c_bar.set_label(r"$\Delta k$ / $\AA^{-1}$")
     c_bar.ax.tick_params(labelsize=8)
+    # Higher delta_k at the bottom, as the lines fall further with delta_k
+    c_bar.ax.invert_yaxis()
 
     fig.set_facecolor((0, 0, 0, 0))
     fig.savefig(
@@ -266,6 +272,8 @@ def plot_delta_k_comparison_2nd_2d(
     c_bar = fig.colorbar(sm, ax=ax, pad=0.02, aspect=30)
     c_bar.set_label(r"$\Delta k$ / $\AA^{-1}$")
     c_bar.ax.tick_params(labelsize=8)
+    # Higher delta_k at the bottom, as the lines fall further with delta_k
+    c_bar.ax.invert_yaxis()
 
     fig.set_facecolor((0, 0, 0, 0))
     fig.savefig(
