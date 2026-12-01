@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.constants import Boltzmann, electron_volt
 from scipy.optimize import curve_fit
 
 from coherent_rates.util import (
@@ -48,9 +49,8 @@ measured_polarization = [
 
 # The energy of a supersonic beam is 5/2 k_B T of the nozzle. The energy stored
 # in the scans (meas.beam.E0) was not updated at 100 and 125 K, so it is not used.
-BOLTZMANN_MEV = 8.617333262e-2
 nozzle_temperature = np.asarray([x[1] for x in measured_polarization])
-energy_mev = 2.5 * BOLTZMANN_MEV * nozzle_temperature
+energy_mev = 2.5 * Boltzmann * nozzle_temperature / (electron_volt * 1e-3)
 polarization_efficiency = np.asarray([x[2] for x in measured_polarization])
 
 # The mean and spread of the repeated scans at each nozzle temperature
