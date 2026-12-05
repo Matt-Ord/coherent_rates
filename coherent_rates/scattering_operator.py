@@ -168,20 +168,22 @@ def apply_scattering_operator_to_states[
     states: StateVectorList[B2, B1],
 ) -> StateVectorList[B2, B0]:
     converted = convert_state_vector_list_to_basis(states, operator["basis"][1])
-    data = np.einsum(  # type: ignore bad types
-        "ijk,ljk->lik",
-        # band (out), band (in), bloch k
-        operator["data"].reshape(
-            operator["basis"][0].wavefunctions["basis"][0][0].n,
-            operator["basis"][1].wavefunctions["basis"][0][0].n,
-            operator["basis"][1].wavefunctions["basis"][0][1].n,
-        ),
-        # list, band, bloch k
-        converted["data"].reshape(
-            converted["basis"].shape[0],
-            *operator["basis"][1].wavefunctions["basis"][0].shape,
-        ),
-    )
+    n_out = operator["basis"][0].wavefunctions["basis"][0][0].n
+    n_in = operator["basis"][1].wavefunctions["basis"][0][0].n
+    n_k = operator["basis"][1].wavefunctions["basis"][0][1].n
+    # band (out), band (in), bloch k
+    operator_data = operator["data"].reshape(n_out, n_in, n_k)
+    # list, band (in), bloch k
+    states_data = converted["data"].reshape(converted["basis"].shape[0], n_in, n_k)
+    # One matrix product per bloch k, so numpy can use BLAS. This is the
+    # same as einsum("ijk,ljk->lik"), which does not, and copies only one
+    # (band, band) slice of the operator at a time.
+    data = np.empty((states_data.shape[0], n_out, n_k), dtype=np.complex128)
+    for k in range(n_k):
+        data[:, :, k] = (
+            np.ascontiguousarray(states_data[:, :, k])
+            @ np.ascontiguousarray(operator_data[:, :, k]).T
+        )
 
     stacked = data.reshape(
         converted["basis"].shape[0],
