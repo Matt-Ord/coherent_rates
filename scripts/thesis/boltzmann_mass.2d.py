@@ -177,7 +177,7 @@ def _2d_boltzmann_rate_thesis() -> None:  # noqa: PLR0915
         directions=directions,
         n_repeats=20,
     )
-    data_111_double = select_idx(data_111_double, [0, 1, 3, 4, 5])
+    data_111_double = select_idx(data_111_double, list(range(6)))
     fig, ax, line = plot_value_list_against_momentum(data_111_double, ax=ax)
     line.set_label("111")
     line.set_linestyle("")
@@ -240,8 +240,7 @@ def _2d_boltzmann_rate_thesis() -> None:  # noqa: PLR0915
     line.set_linestyle("")
     line.set_marker("x")
 
-    # Fit only below the transition: by 0.43 A^-1 the 111 fast rate has dropped
-    data_fit_111 = select_idx(data_111_double, list(range(2)))
+    data_fit_111 = select_idx(data_111_double, list(range(3)))
     data_fit_112 = select_idx(data_112_double, list(range(2)))
     rates = np.concatenate([data_fit_112["data"], data_fit_111["data"]])
     momentum = np.concatenate(
