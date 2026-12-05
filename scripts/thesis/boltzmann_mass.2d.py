@@ -177,7 +177,7 @@ def _2d_boltzmann_rate_thesis() -> None:  # noqa: PLR0915
         directions=directions,
         n_repeats=20,
     )
-    data_111_double = select_idx(data_111_double, list(range(6)))
+    data_111_double = select_idx(data_111_double, [0, 1, 3, 4, 5])
     fig, ax, line = plot_value_list_against_momentum(data_111_double, ax=ax)
     line.set_label("111")
     line.set_linestyle("")
