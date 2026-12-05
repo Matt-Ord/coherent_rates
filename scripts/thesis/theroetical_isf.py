@@ -6,7 +6,7 @@ from coherent_rates.util import (
     get_thesis_figure,
 )
 
-wide = False
+wide = True
 if wide:
     x, y = get_thesis_fig_size()
     fig, ax = get_thesis_figure(fig_size=(2 * x, y))
