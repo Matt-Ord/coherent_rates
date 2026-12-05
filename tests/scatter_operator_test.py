@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 import pytest
+from surface_potential_analysis.basis.basis import FundamentalBasis
 from surface_potential_analysis.basis.stacked_basis import TupleBasis
 from surface_potential_analysis.operator.conversion import convert_operator_to_basis
 from surface_potential_analysis.operator.operator import apply_operator_to_state
@@ -19,6 +20,7 @@ from coherent_rates.config import PeriodicSystemConfig
 from coherent_rates.scattering_operator import (
     SparseScatteringOperator,
     apply_scattering_operator_to_state,
+    apply_scattering_operator_to_states,
     as_operator_from_sparse_scattering_operator,
     as_sparse_scattering_operator_from_operator,
     get_periodic_x_operator_sparse,
@@ -32,6 +34,9 @@ from coherent_rates.system import (
 )
 
 if TYPE_CHECKING:
+    from surface_potential_analysis.state_vector.state_vector_list import (
+        StateVectorList,
+    )
     from surface_potential_analysis.wavepacket.get_eigenstate import BlochBasis
 
 
@@ -194,3 +199,30 @@ def test_apply_sparse_periodic_x_is_correct(
         )["data"],
         atol=1e-10,
     )
+
+
+def test_apply_scattering_operator_to_states_matches_single_state(
+    system: System,
+    config: PeriodicSystemConfig,
+) -> None:
+    hamiltonian = get_hamiltonian(system, config)
+    basis = hamiltonian["basis"][0]
+    sparse = get_periodic_x_operator_sparse(
+        basis,
+        tuple(int(x) for x in config.direction),
+    )
+
+    states = [
+        convert_state_vector_to_basis(get_random_boltzmann_state(system, config), basis)
+        for _ in range(3)
+    ]
+    state_list: StateVectorList[Any, Any] = {
+        "basis": TupleBasis(FundamentalBasis(len(states)), basis),
+        "data": np.concatenate([s["data"] for s in states]),
+    }
+
+    actual = apply_scattering_operator_to_states(sparse, state_list)
+    expected = np.concatenate(
+        [apply_scattering_operator_to_state(sparse, s)["data"] for s in states],
+    )
+    np.testing.assert_allclose(actual["data"], expected, atol=1e-10)
