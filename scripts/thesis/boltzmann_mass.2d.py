@@ -240,7 +240,8 @@ def _2d_boltzmann_rate_thesis() -> None:  # noqa: PLR0915
     line.set_linestyle("")
     line.set_marker("x")
 
-    data_fit_111 = select_idx(data_111_double, list(range(3)))
+    # Fit only below the transition: by 0.43 A^-1 the 111 fast rate has dropped
+    data_fit_111 = select_idx(data_111_double, list(range(2)))
     data_fit_112 = select_idx(data_112_double, list(range(2)))
     rates = np.concatenate([data_fit_112["data"], data_fit_111["data"]])
     momentum = np.concatenate(
