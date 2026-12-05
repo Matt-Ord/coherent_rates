@@ -247,6 +247,24 @@ CallType = Literal[
 ]
 
 
+def set_time_axis_ps(ax: Axes) -> None:
+    """Label a time axis plotted in seconds in picoseconds, without an offset."""
+    ax.xaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x * 1e12:g}"))
+    ax.set_xlabel("Time / ps")
+
+
+def set_delta_k_axis_inverse_angstrom(ax: Axes) -> None:
+    """Label a momentum transfer axis plotted in m^-1 in inverse angstrom."""
+    ax.xaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x * 1e-10:g}"))
+    ax.set_xlabel(r"$\Delta k$ / $\mathrm{\AA}^{-1}$")
+
+
+def set_rate_axis_inverse_ps(ax: Axes) -> None:
+    """Label a rate axis plotted in s^-1 in inverse picoseconds."""
+    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda y, _: f"{y * 1e-12:g}"))
+    ax.set_ylabel(r"Rate / $\mathrm{ps}^{-1}$")
+
+
 def _reduce_typevars(obj: object) -> tuple[type, tuple[str]]:
     # This tells pickle: "If you see a TypeVar, just treat it as its name string"
     # This prevents the 'typing.M' lookup entirely.
@@ -408,12 +426,3 @@ def cached[**P, R](
         )
 
     return _cached
-
-
-def set_time_axis_ps(ax: Axes) -> None:
-    """Rescale a time axis plotted in seconds to picoseconds."""
-    for line in ax.lines:
-        line.set_xdata(np.asarray(line.get_xdata()) * 1e12)
-    ax.relim()
-    ax.autoscale_view(scaley=False)
-    ax.set_xlabel("Time / ps")

@@ -23,6 +23,7 @@ from coherent_rates.util import (
     format_axis_scientific,
     get_paper_isf_figure,
     get_thesis_fig_size,
+    set_time_axis_ps,
     setup_fancy_figure,
     setup_rc_params,
 )
@@ -180,8 +181,8 @@ def plot_periodic_isf_for_thesis() -> None:
     fig.canvas.draw()
     ax1.set_xticks(ax0.get_xticks())
     ax0.set_xticks(ax1.get_xticks())
-    ax1.set_xlabel(r"Time / $s$")
-    ax0.set_xlabel(r"Time / $s$")
+    set_time_axis_ps(ax1)
+    set_time_axis_ps(ax0)
     ax1.set_ylabel(r"$\Im{(I(\Delta k, t))}$")
 
     fig.savefig("scripts/thesis/corrugated_isf.1d.thesis.pdf")
@@ -253,8 +254,8 @@ def plot_periodic_isf_for_thesis_large() -> None:
     fig.canvas.draw()
     ax1.set_xticks(ax0.get_xticks())
     ax0.set_xticks(ax1.get_xticks())
-    ax1.set_xlabel(r"Time / $s$")
-    ax0.set_xlabel(r"Time / $s$")
+    set_time_axis_ps(ax1)
+    set_time_axis_ps(ax0)
     ax1.set_ylabel(r"$\Im{(I(\Delta k, t))}$")
 
     fig.savefig("scripts/thesis/corrugated_isf.1d.thesis.large.pdf")

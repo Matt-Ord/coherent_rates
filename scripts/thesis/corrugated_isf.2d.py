@@ -29,6 +29,7 @@ from coherent_rates.util import (
     format_axis_scientific,
     get_thesis_fig_size,
     get_thesis_figure,
+    set_time_axis_ps,
     setup_rc_params,
 )
 
@@ -138,7 +139,7 @@ def plot_periodic_isf_for_thesis() -> None:
         measure="real",
         ax=ax0,
     )
-    line.set_label(rf"${delta_k_1 * 10**-9:.2} \times 10^9 \mathrm{{m}}^{{-1}}$")
+    line.set_label(rf"${delta_k_1 * 1e-10:.2f}$ $\mathrm{{\AA}}^{{-1}}$")
     line.set_color(CAM_BLUE.warm)
 
     isf = get_boltzmann_isf(
@@ -163,7 +164,7 @@ def plot_periodic_isf_for_thesis() -> None:
     )
     line.set_label("Simulated")
     line.set_color(CAM_BLUE.dark)
-    line.set_label(rf"${delta_k_2 * 10**-9:.2} \times 10^9 \mathrm{{m}}^{{-1}}$")
+    line.set_label(rf"${delta_k_2 * 1e-10:.2f}$ $\mathrm{{\AA}}^{{-1}}$")
 
     isf = get_boltzmann_isf(
         system,
@@ -187,7 +188,7 @@ def plot_periodic_isf_for_thesis() -> None:
     )
     line.set_label("Simulated")
     line.set_color(CAM_CHERRY.dark)
-    line.set_label(rf"${delta_k_3 * 10**-9:.2} \times 10^9 \mathrm{{m}}^{{-1}}$")
+    line.set_label(rf"${delta_k_3 * 1e-10:.2f}$ $\mathrm{{\AA}}^{{-1}}$")
 
     ax0.set_xlabel("")
     ax0.set_ylabel(r"$\Re{(I(\Delta k, t))}$")
@@ -270,8 +271,8 @@ def plot_periodic_isf_for_thesis_large() -> None:
     fig.canvas.draw()
     ax1.set_xticks(ax0.get_xticks())
     ax0.set_xticks(ax1.get_xticks())
-    ax1.set_xlabel(r"Time / $s$")
-    ax0.set_xlabel(r"Time / $s$")
+    set_time_axis_ps(ax1)
+    set_time_axis_ps(ax0)
     ax1.set_ylabel(r"$\Im{(I(\Delta k, t))}$")
 
     fig.savefig("scripts/thesis/corrugated_isf.2d.thesis.large.pdf")
@@ -321,7 +322,7 @@ def _get_2d_gaussian_fit() -> None:
         measure="real",
         ax=ax0,
     )
-    line.set_label(rf"${delta_k_1 * 10**-9:.2} \times 10^9 \mathrm{{m}}^{{-1}}$")
+    line.set_label(rf"${delta_k_1 * 1e-10:.2f}$ $\mathrm{{\AA}}^{{-1}}$")
     line.set_color(CAM_BLUE.warm)
 
     method = GaussianMethodWithOffset(measure="abs", truncate=False)
