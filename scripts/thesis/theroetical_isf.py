@@ -2,7 +2,6 @@ import numpy as np
 
 from coherent_rates.util import (
     CAM_BLUE,
-    get_paper_figure,
     get_thesis_fig_size,
     get_thesis_figure,
 )
@@ -13,7 +12,7 @@ if wide:
     fig, ax = get_thesis_figure(fig_size=(2 * x, y))
     delta_k = 2
 else:
-    fig, ax = get_paper_figure()
+    fig, ax = get_thesis_figure()
     delta_k = 1
 t = np.linspace(0, 8 / delta_k, 1000)
 
