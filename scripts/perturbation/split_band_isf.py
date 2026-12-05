@@ -37,6 +37,7 @@ from coherent_rates.util import (
     CAM_SLATE_1,
     format_axis_scientific,
     get_thesis_fig_size,
+    set_time_axis_ps,
     setup_rc_params,
 )
 
@@ -239,11 +240,11 @@ def plot_split_band_isf(*, barrier_energy: float = 1) -> None:  # noqa: PLR0915
 
     ax1.text(0.85, 0.9, "1D", transform=ax1.transAxes)
     ax1.set_xlim(times_axis[0], times_axis[-1])
-    ax1.set_xlabel("Time / s")
+    set_time_axis_ps(ax1)
     ax1.set_ylabel(r"$|I(\Delta k, t)|$")
     ax2.text(0.85, 0.9, "2D", transform=ax2.transAxes)
     ax2.set_xlim(times_axis[0], times_axis[-1])
-    ax2.set_xlabel("Time / s")
+    set_time_axis_ps(ax2)
     if barrier_energy == 1:
         ax2.set_ylim(0.7, 1.0)
         ax1.set_ylim(0.7, 1.0)

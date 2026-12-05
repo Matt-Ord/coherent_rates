@@ -39,6 +39,8 @@ from coherent_rates.util import (
     get_paper_figure,
     get_thesis_fig_size,
     get_thesis_figure,
+    set_delta_k_axis_inverse_angstrom,
+    set_rate_axis_inverse_ps,
 )
 
 if TYPE_CHECKING:
@@ -269,9 +271,8 @@ def _2d_boltzmann_rate_thesis() -> None:  # noqa: PLR0915
         fontsize=9,
     )
     legend.get_frame().set_alpha(0)
-    format_axis_scientific(ax.xaxis)
-    ax.set_ylabel(r"Rate / $\mathrm{s}^{-1}$")
-    ax.set_xlabel(r"$\Delta k$ / $\mathrm{m}^{-1}$")
+    set_delta_k_axis_inverse_angstrom(ax)
+    set_rate_axis_inverse_ps(ax)
     fig.savefig("scripts/thesis/boltzmann_mass.2d.thesis.pdf")
 
 
