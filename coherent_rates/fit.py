@@ -133,21 +133,39 @@ class FitMethod[T](ABC):
         ) -> np.ndarray[Any, np.dtype[np.float64]]:
             return np.real(self._fit_fn(x, *params))
 
-        parameters, _covariance = cast(
-            "tuple[list[float], Any]",
-            curve_fit(
-                _fit_fn,
-                data["basis"].times / dt,
-                y_data,
-                p0=self._scale_params(
-                    1 / dt,
-                    self._fit_param_initial_guess(data, **info),
-                ),
-                bounds=self._fit_param_bounds(),
-            ),
-        )
+        x_data = data["basis"].times / dt
+        # Fit from each initial guess, and keep the fit with the smallest residual
+        best: tuple[float, list[float]] | None = None
+        for guess in self._fit_param_initial_guesses(data, **info):
+            try:
+                parameters, _covariance = cast(
+                    "tuple[list[float], Any]",
+                    curve_fit(
+                        _fit_fn,
+                        x_data,
+                        y_data,
+                        p0=self._scale_params(1 / dt, guess),
+                        bounds=self._fit_param_bounds(),
+                    ),
+                )
+            except RuntimeError:
+                continue
+            residual = float(np.sum(np.square(_fit_fn(x_data, *parameters) - y_data)))
+            if best is None or residual < best[0]:
+                best = (residual, parameters)
+        if best is None:
+            msg = "No initial guess converged"
+            raise RuntimeError(msg)
 
-        return self._fit_from_params(*self._scale_params(dt, tuple(parameters)))
+        return self._fit_from_params(*self._scale_params(dt, tuple(best[1])))
+
+    def _fit_param_initial_guesses(
+        self: Self,
+        data: ValueList[_BT0],
+        **info: Unpack[FitInfo],
+    ) -> list[tuple[float, ...]]:
+        """Get the initial guesses to start the fit from: by default, only one."""
+        return [self._fit_param_initial_guess(data, **info)]
 
     def get_rate_from_isf(
         self: Self,
@@ -545,6 +563,20 @@ class DoubleGaussianMethod(
             1.2 * free_time,
             min(initial_height, 1),
         )
+
+    def _fit_param_initial_guesses(
+        self: Self,
+        data: ValueList[_BT0],
+        **info: Unpack[FitInfo],
+    ) -> list[tuple[float, ...]]:
+        # From a single guess the fit can settle with both Gaussians slow,
+        # losing a weak fast component, so also start from other widths
+        a, b, c, d, e = self._fit_param_initial_guess(data, **info)
+        return [
+            (a, b * scale_b, c, d * scale_d, e)
+            for scale_b in (0.2, 0.5, 1, 2)
+            for scale_d in (0.5, 1, 2, 5)
+        ]
 
     @staticmethod
     def _params_from_fit(
