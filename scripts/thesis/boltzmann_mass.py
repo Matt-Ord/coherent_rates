@@ -30,6 +30,8 @@ from coherent_rates.util import (
     get_paper_figure,
     get_thesis_fig_size,
     get_thesis_figure,
+    set_delta_k_axis_inverse_angstrom,
+    set_rate_axis_inverse_ps,
 )
 
 if TYPE_CHECKING:
@@ -429,6 +431,8 @@ def _boltzmann_mass_thesis() -> None:
 
     ax.set_xlim(0, 1.4e10)
     ax.set_ylim(0, 6e12)
+    set_delta_k_axis_inverse_angstrom(ax)
+    set_rate_axis_inverse_ps(ax)
 
     fig.savefig("scripts/thesis/boltzmann_mass.1d.thesis.pdf")
 

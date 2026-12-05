@@ -19,6 +19,7 @@ from coherent_rates.system import (
 from coherent_rates.util import (
     CAM_BLUE,
     get_thesis_figure,
+    set_time_axis_ps,
 )
 
 # We could also look at
@@ -98,7 +99,7 @@ def _plot_instrument_bias() -> None:
         fontsize=9,
     )
     legend.get_frame().set_alpha(0)
-    ax.set_xlabel(r"Time / $\mathrm{s}$")
+    set_time_axis_ps(ax)
     ax.set_ylabel(r"$|I(\Delta k, t)|$")
     ax.set_ylim(0.55, 1.0)
     fig.savefig("scripts/thesis/instrument_bias.isf.1d.pdf")
@@ -156,7 +157,7 @@ def _plot_instrument_bias_2d() -> None:
         fontsize=9,
     )
     legend.get_frame().set_alpha(0)
-    ax.set_xlabel(r"Time / $\mathrm{s}$")
+    set_time_axis_ps(ax)
     ax.set_ylabel(r"$|I(\Delta k, t)|$")
     ax.set_ylim(0.7, 1.0)
     fig.savefig("scripts/thesis/instrument_bias.isf.2d.pdf")
