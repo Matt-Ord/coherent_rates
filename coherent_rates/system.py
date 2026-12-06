@@ -7,8 +7,9 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, Self, cast
 
 import numpy as np
-from scipy.constants import (  # type: ignore bad types
+from scipy.constants import (
     Avogadro,
+    atomic_mass,  # type: ignore bad types
     electron_volt,
 )
 from surface_potential_analysis.basis.basis import (
@@ -432,6 +433,23 @@ SODIUM_COPPER_BRIDGE_SYSTEM_1D = PeriodicSystem1d(
     barrier_energy=SODIUM_COPPER_BRIDGE_ENERGY,
     lattice_constant=SODIUM_COPPER_TOP_SYSTEM_1D.lattice_constant,
     mass=3.8175458e-26,
+)
+# H on Pt(111): barrier fitted to HeSE rates by Jardine et al., PRL 105, 136101
+# (2010), for fcc to fcc hops, at the top of the measured range
+HYDROGEN_PLATINUM_TEMPERATURE = 250
+HYDROGEN_PLATINUM_SYSTEM_1D = PeriodicSystem1d(
+    id="HPt",
+    barrier_energy=83e-3 * electron_volt,
+    lattice_constant=2.77e-10,
+    mass=1.00784 * atomic_mass,
+)
+# Xe on Pt(111): activation energy of Ward (2013), along a close-packed row
+XENON_PLATINUM_TEMPERATURE = 121
+XENON_PLATINUM_SYSTEM_1D = PeriodicSystem1d(
+    id="XePt",
+    barrier_energy=32e-3 * electron_volt,
+    lattice_constant=2.775e-10,
+    mass=131.293 * atomic_mass,
 )
 SODIUM_COPPER_BRIDGE_SYSTEM_DEEP_1D = PeriodicSystem1dDeep(
     id="NaCuDeep",

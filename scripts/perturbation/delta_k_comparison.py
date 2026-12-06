@@ -1,6 +1,5 @@
 import dataclasses
 
-import matplotlib as mpl
 import numpy as np
 from matplotlib import cm
 from matplotlib.colors import Normalize
@@ -9,6 +8,7 @@ from surface_potential_analysis.state_vector.plot_value_list import (
     plot_value_list_against_time,
 )
 
+from coherent_rates.cmaps import CAM_SUNSET_CMAP
 from coherent_rates.config import (
     PeriodicSystemConfig,
 )
@@ -22,6 +22,7 @@ from coherent_rates.util import (
     CAM_BLUE,
     format_axis_scientific,
     get_thesis_figure,
+    set_time_axis_ps,
 )
 
 
@@ -41,7 +42,7 @@ def plot_delta_k_comparison_1st() -> None:
     fig, ax = get_thesis_figure()
 
     norm = Normalize(vmin=0, vmax=2)
-    c_map = mpl.colormaps["viridis"]
+    c_map = CAM_SUNSET_CMAP
 
     for delta_k in np.linspace(0, 2, 10, endpoint=True)[1::]:
         direction = get_scattered_direction(system, config, [10**10 * delta_k])[0]
@@ -53,7 +54,7 @@ def plot_delta_k_comparison_1st() -> None:
         line.set_color(c_map(norm(delta_k)))
 
     ax.set_ylim(0.6, 1)
-    ax.set_xlabel("Time / s")
+    set_time_axis_ps(ax)
     ax.set_ylabel(r"$|I(\Delta k, t)|$")
 
     format_axis_scientific(ax.yaxis)
@@ -63,6 +64,8 @@ def plot_delta_k_comparison_1st() -> None:
     c_bar = fig.colorbar(sm, ax=ax, pad=0.02, aspect=30)
     c_bar.set_label(r"$\Delta k$ / $\AA^{-1}$")
     c_bar.ax.tick_params(labelsize=8)
+    # Higher delta_k at the bottom, as the lines fall further with delta_k
+    c_bar.ax.invert_yaxis()
 
     fig.set_facecolor((0, 0, 0, 0))
     fig.savefig("scripts/perturbation/delta_k_comparison.1d.1st.pdf")
@@ -84,7 +87,7 @@ def plot_delta_k_comparison_2nd() -> None:
     fig, ax = get_thesis_figure()
 
     norm = Normalize(vmin=0, vmax=2)
-    c_map = mpl.colormaps["viridis"]
+    c_map = CAM_SUNSET_CMAP
 
     for delta_k in np.linspace(0, 2, 10, endpoint=True)[1::]:
         direction = get_scattered_direction(system, config, [10**10 * delta_k])[0]
@@ -106,7 +109,7 @@ def plot_delta_k_comparison_2nd() -> None:
         line.set_color(c_map(norm(delta_k)))
 
     ax.set_ylim(0.6, 1)
-    ax.set_xlabel("Time / s")
+    set_time_axis_ps(ax)
     ax.set_ylabel(r"$|I(\Delta k, t)|$")
 
     format_axis_scientific(ax.yaxis)
@@ -116,6 +119,8 @@ def plot_delta_k_comparison_2nd() -> None:
     c_bar = fig.colorbar(sm, ax=ax, pad=0.02, aspect=30)
     c_bar.set_label(r"$\Delta k$ / $\AA^{-1}$")
     c_bar.ax.tick_params(labelsize=8)
+    # Higher delta_k at the bottom, as the lines fall further with delta_k
+    c_bar.ax.invert_yaxis()
 
     fig.set_facecolor((0, 0, 0, 0))
     fig.savefig(
@@ -184,7 +189,7 @@ def plot_delta_k_comparison_1st_2d(*, long_time: bool = False) -> None:
     fig, ax = get_thesis_figure()
 
     norm = Normalize(vmin=0, vmax=2)
-    c_map = mpl.colormaps["viridis"]
+    c_map = CAM_SUNSET_CMAP
 
     for delta_k in np.linspace(0, 2, 10, endpoint=True)[1::]:
         direction = get_scattered_direction(system, config, [10**10 * delta_k])[0]
@@ -196,7 +201,7 @@ def plot_delta_k_comparison_1st_2d(*, long_time: bool = False) -> None:
         line.set_color(c_map(norm(delta_k)))
 
     ax.set_ylim(0.6, 1)
-    ax.set_xlabel("Time / s")
+    set_time_axis_ps(ax)
     ax.set_ylabel(r"$|I(\Delta k, t)|$")
 
     format_axis_scientific(ax.yaxis)
@@ -206,6 +211,8 @@ def plot_delta_k_comparison_1st_2d(*, long_time: bool = False) -> None:
     c_bar = fig.colorbar(sm, ax=ax, pad=0.02, aspect=30)
     c_bar.set_label(r"$\Delta k$ / $\AA^{-1}$")
     c_bar.ax.tick_params(labelsize=8)
+    # Higher delta_k at the bottom, as the lines fall further with delta_k
+    c_bar.ax.invert_yaxis()
 
     fig.set_facecolor((0, 0, 0, 0))
     fig.savefig(
@@ -233,7 +240,7 @@ def plot_delta_k_comparison_2nd_2d(
     fig, ax = get_thesis_figure()
 
     norm = Normalize(vmin=0, vmax=2)
-    c_map = mpl.colormaps["viridis"]
+    c_map = CAM_SUNSET_CMAP
 
     for delta_k in np.linspace(0, 2, 10, endpoint=True)[1::]:
         direction = get_scattered_direction(system, config, [10**10 * delta_k])[0]
@@ -255,7 +262,7 @@ def plot_delta_k_comparison_2nd_2d(
         line.set_color(c_map(norm(delta_k)))
 
     ax.set_ylim(0.6, 1)
-    ax.set_xlabel("Time / s")
+    set_time_axis_ps(ax)
     ax.set_ylabel(r"$|I(\Delta k, t)|$")
 
     format_axis_scientific(ax.yaxis)
@@ -265,6 +272,8 @@ def plot_delta_k_comparison_2nd_2d(
     c_bar = fig.colorbar(sm, ax=ax, pad=0.02, aspect=30)
     c_bar.set_label(r"$\Delta k$ / $\AA^{-1}$")
     c_bar.ax.tick_params(labelsize=8)
+    # Higher delta_k at the bottom, as the lines fall further with delta_k
+    c_bar.ax.invert_yaxis()
 
     fig.set_facecolor((0, 0, 0, 0))
     fig.savefig(

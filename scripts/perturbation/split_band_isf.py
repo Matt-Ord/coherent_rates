@@ -19,6 +19,7 @@ from surface_potential_analysis.basis.time_basis_like import (
 from surface_potential_analysis.state_vector.eigenstate_list import StatisticalValueList
 from surface_potential_analysis.util.decorators import cached
 
+from coherent_rates.cmaps import CAM_BLUE_CHERRY_DIVERGING_CMAP
 from coherent_rates.config import PeriodicSystemConfig
 from coherent_rates.fit import (
     GaussianMethod,
@@ -176,7 +177,7 @@ def plot_split_band_isf(*, barrier_energy: float = 1) -> None:  # noqa: PLR0915
     times_axis = isf_2d["basis"][1].times
 
     # 2. Map the sorted energy values to a smooth colormap gradient
-    cmap = matplotlib.colormaps["RdBu"]
+    cmap = CAM_BLUE_CHERRY_DIVERGING_CMAP
     norm = matplotlib.colors.TwoSlopeNorm(
         vcenter=0.0,
         vmin=band_energies_2d.min() - 0.1,
