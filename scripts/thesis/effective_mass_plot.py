@@ -77,7 +77,7 @@ def plot_rates() -> None:
     ax.set_ylim(None, 800 / system.lattice_constant)
     ax.set_xlim(0, 16)
     ax.set_xticks([0, 2, 4, 6, 8, 10, 12, 14, 16])
-    ax.set_ylabel(r"$R_n(\Delta x)$ / $\mathrm{s}^{-1}$")
+    ax.set_ylabel(r"$|R_n(\Delta x)|$ / $\mathrm{s}^{-1}$")
 
     legend = ax.legend(
         frameon=False,
@@ -114,7 +114,7 @@ def plot_rates_paper() -> None:
     print(f"Barrier energy: {barrier_energy:0.2e} J")  # noqa: T201
     ax.set_ylim(None, 800 / system.lattice_constant)
     ax.set_xlim(0, 16)
-    ax.set_ylabel(r"$R_n(\Delta x)$ / $\mathrm{s}^{-1}$")
+    ax.set_ylabel(r"$|R_n(\Delta x)|$ / $\mathrm{s}^{-1}$")
     ax.set_xticks([0, 2, 4, 6, 8, 10, 12, 14, 16])
 
     legend = ax.legend(
@@ -162,7 +162,7 @@ def plot_rates_against_self_energy() -> None:
     print(f"Barrier energy: {barrier_energy:0.2e} J")  # noqa: T201
     ax.set_ylim(None, 1e3 / system.lattice_constant)
     ax.set_xlim(0, 5 * barrier_energy)
-    ax.set_ylabel(r"$R_n(\Delta x)$ / $\mathrm{s}^{-1}$")
+    ax.set_ylabel(r"$|R_n(\Delta x)|$ / $\mathrm{s}^{-1}$")
     ax.set_xlabel(r"Average Energy / $\mathrm{J}$")
     barrier_line = ax.axvline(barrier_energy)
     barrier_line.set_linestyle("--")
@@ -213,7 +213,7 @@ def plot_rates_against_self_energy_thesis() -> None:
     print(f"Barrier energy: {barrier_energy:0.2e} J")  # noqa: T201
     ax.set_ylim(None, 1e3 / system.lattice_constant)
     ax.set_xlim(0, 5 * barrier_energy)
-    ax.set_ylabel(r"$R_n(\Delta x)$ / $\mathrm{s}^{-1}$")
+    ax.set_ylabel(r"$|R_n(\Delta x)|$ / $\mathrm{s}^{-1}$")
     ax.set_xlabel(r"Average Energy / $\mathrm{J}$")
     barrier_line = ax.axvline(barrier_energy)
     barrier_line.set_linestyle("--")
