@@ -76,7 +76,7 @@ ax.errorbar(
     label="Measured",
 )
 ax.set_xlabel(r"Outgoing Energy / $\mathrm{meV}$")
-ax.set_ylabel(r"Polarization")
+ax.set_ylabel(r"Polarisation")
 ax.set_xlim(0, 35)
 ax.set_ylim(0, 1)
 
