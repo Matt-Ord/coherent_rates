@@ -39,6 +39,11 @@ from coherent_rates.util import (
 # ! )
 
 
+# The fit of the measured polarisation efficiency (polarization_efficiency.py)
+EFFICIENCY_WIDTH = 9.3 * 10**-3 * electron_volt
+EFFICIENCY_PEAK_ENERGY = 6.7 * 10**-3 * electron_volt
+
+
 def _plot_instrument_bias() -> None:
     config = PeriodicSystemConfig(
         (400,),
@@ -73,8 +78,8 @@ def _plot_instrument_bias() -> None:
     config = dataclasses.replace(
         config,
         instrument_function=ExponentialInstrumentFunction(
-            width=8.03 * 10**-3 * electron_volt,
-            optimal_energy_out=7.7 * 10**-3 * electron_volt,
+            width=EFFICIENCY_WIDTH,
+            optimal_energy_out=EFFICIENCY_PEAK_ENERGY,
             incoming_energy=8 * 10**-3 * electron_volt,
         ),
     )
@@ -89,13 +94,13 @@ def _plot_instrument_bias() -> None:
     line.set_color(CAM_BLUE.dark)
     legend = ax.legend(
         frameon=False,
-        loc="upper right",
+        loc="lower left",
         fontsize=9,
     )
     legend.get_frame().set_alpha(0)
     ax.set_xlabel(r"Time / $\mathrm{s}$")
     ax.set_ylabel(r"$|I(\Delta k, t)|$")
-    ax.set_ylim(0.7, 1.0)
+    ax.set_ylim(0.55, 1.0)
     fig.savefig("scripts/thesis/instrument_bias.isf.1d.pdf")
 
 
@@ -131,8 +136,8 @@ def _plot_instrument_bias_2d() -> None:
     config = dataclasses.replace(
         config,
         instrument_function=ExponentialInstrumentFunction(
-            width=8.03 * 10**-3 * electron_volt,
-            optimal_energy_out=7.7 * 10**-3 * electron_volt,
+            width=EFFICIENCY_WIDTH,
+            optimal_energy_out=EFFICIENCY_PEAK_ENERGY,
             incoming_energy=8 * 10**-3 * electron_volt,
         ),
     )
@@ -147,7 +152,7 @@ def _plot_instrument_bias_2d() -> None:
     line.set_color(CAM_BLUE.dark)
     legend = ax.legend(
         frameon=False,
-        loc="lower right",
+        loc="upper right",
         fontsize=9,
     )
     legend.get_frame().set_alpha(0)
