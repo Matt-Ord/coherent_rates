@@ -256,7 +256,7 @@ def plot_split_band_isf(*, barrier_energy: float = 1) -> None:  # noqa: PLR0915
     fig.set_facecolor((0, 0, 0, 0))
     cbar = fig.colorbar(sm, ax=ax2)
     cbar.set_label(
-        r"Band Energy $(E - E_b) / k_b T$",
+        r"Band Energy $(E - E_b) / k_\mathrm{B} T$",
     )
     fig.savefig(
         f"scripts/perturbation/split_band.{barrier_energy}.pdf",

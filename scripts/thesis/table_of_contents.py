@@ -119,7 +119,7 @@ def plot_periodic_local_isf_paper(ax: Axes) -> None:
     measure = "abs"
 
     fig, ax, line = plot_value_list_against_time(isf, measure=measure, ax=ax)
-    line.set_label("Localized")
+    line.set_label("Localised")
     line.set_color(CAM_BLUE.warm)
     line.set_linewidth(1)
 

@@ -79,7 +79,7 @@ def plot_periodic_isf() -> None:
         strategy=strategy,
     )
     fig, ax, line = plot_value_list_against_time(isf, measure="abs", ax=ax)
-    line.set_label("Localized")
+    line.set_label("Localised")
     line.set_color(CAM_BLUE.dark)
 
     classical_isf, times_classical = _load_isf()

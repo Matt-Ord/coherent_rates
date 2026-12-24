@@ -331,7 +331,7 @@ def plot_periodic_local_isf() -> None:
 
     fitted_data = GaussianMethod().get_fitted_data(fit, isf["basis"])
     fig, ax, line = plot_value_list_against_time(isf, measure=measure, ax=ax)
-    line.set_label("Localized")
+    line.set_label("Localised")
     line.set_color(CAM_BLUE.warm)
 
     fig, ax, line = plot_value_list_against_time(fitted_data, ax=ax, measure="abs")
@@ -393,7 +393,7 @@ def plot_periodic_local_isf_paper() -> None:
     measure = "abs"
 
     fig, ax, line = plot_value_list_against_time(isf, measure=measure, ax=ax)
-    line.set_label("Localized")
+    line.set_label("Localised")
     line.set_color(CAM_BLUE.warm)
 
     ax.set_xlabel("Time / s")
